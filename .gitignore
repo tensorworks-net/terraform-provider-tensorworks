@@ -1,0 +1,7 @@
+terraform-provider-tensorworks
+dev.tfrc
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+dist/
