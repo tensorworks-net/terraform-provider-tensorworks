@@ -41,5 +41,4 @@ release:
   extra_files:
     - glob: terraform-registry-manifest.json
       name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
-changelog:
-  disable: true
+# release notes come from CHANGELOG.md (--release-notes, in the Release workflow); changelog.disable would drop them
