@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Tensorworks documentation
+    url: https://tensorworks.net/docs
+    about: How Tensorworks works, and its General API.
+  - name: Report a security vulnerability
+    url: https://github.com/tensorworks-net/terraform-provider-tensorworks/security/advisories/new
+    about: Report it privately, not as an issue.
+  - name: Help with your Tensorworks account
+    url: https://tensorworks.net/contact
+    about: For questions about Tensorworks itself rather than the provider.

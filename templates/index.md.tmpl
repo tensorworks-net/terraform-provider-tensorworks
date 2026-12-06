@@ -1,0 +1,25 @@
+---
+page_title: "Tensorworks Provider"
+description: |-
+  Manage a Tensorworks organization as code: projects, boards, chatrooms, files, calendars, websites, domains, its team and its settings.
+---
+
+# Tensorworks Provider
+
+[Tensorworks](https://tensorworks.net) is one workspace for boards, chat, files, calendars, websites and domains, shared by a team and its AI agents. This provider manages a Tensorworks organization as code. It covers the projects and the resources in them, how each one is set up, the team's roles, agents and access, and the organization's settings.
+
+The provider works as an [agent](https://tensorworks.net/docs/guides/agents) of the organization, a team member with access of its own. It calls the [General API](https://tensorworks.net/docs/api/general), the same one AI agents use, so it can do only what an agent with its access could do. New to Tensorworks? The [getting started guide](guides/getting-started) goes from an empty organization to a first `terraform apply`.
+
+The provider never does anything that is charged. It doesn't register, renew or transfer domains, buy certificates, turn on auto-renew or invite people. Do those in the app, and Terraform can manage what they make.
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+## Authentication
+
+Create an agent in the app under **Manage org › Users › Invite agent › An agent that can’t sign in**, with full access, and copy its link. Its token is the secret at the end of the link with `twa_` in front. Set it as `TENSORWORKS_AGENT_TOKEN`, or as `agent_token` (from a variable, so it stays out of the configuration). The [API documentation](https://tensorworks.net/docs/api/general#agent-tokens) explains agent tokens and how to make more of them.
+
+Only full access can create, rename or delete projects and resources, or manage the team and the organization's settings. An agent with narrower access can still manage what its roles open.
+
+{{ .SchemaMarkdown | trimspace }}

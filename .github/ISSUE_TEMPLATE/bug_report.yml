@@ -1,0 +1,37 @@
+name: Bug report
+description: Something the provider does wrong
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Provider version
+      description: From `terraform version`.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: terraform
+    attributes:
+      label: Terraform version
+      placeholder: v1.15.0
+    validations:
+      required: true
+  - type: input
+    id: resources
+    attributes:
+      label: Resources or data sources involved
+      placeholder: tensorworks_board, tensorworks_board_column
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: The smallest configuration that shows the problem. Leave out tokens and other secrets.
+      render: terraform
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Include the output of the failing command. Run with `TF_LOG=DEBUG` for more detail, and remove any tokens from it.
+    validations:
+      required: true

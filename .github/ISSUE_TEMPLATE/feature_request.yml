@@ -1,0 +1,16 @@
+name: Feature request
+description: A resource, data source or setting you'd like the provider to manage
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you'd like to manage
+      description: The thing in Tensorworks, and what you'd set on it.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: How the configuration might look
+      render: terraform

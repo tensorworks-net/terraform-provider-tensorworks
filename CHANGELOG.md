@@ -1,3 +1,10 @@
+## 0.1.1 (December 6, 2026)
+
+Documentation only:
+- A getting-started guide, from signing up to a first `terraform apply`.
+- A fuller provider page, with how to create the agent and its token.
+- Contributing and security guides in the repository.
+
 ## 0.1.0 (December 6, 2026)
 
 The first release.
