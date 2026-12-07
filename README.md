@@ -98,6 +98,53 @@ terraform import tensorworks_org_domain.corp      example.com
 - **Settings left out are left alone.** Optional settings (board mode, sprint length, calendar color, the organization’s name) are read back and kept as they are unless the configuration sets them.
 - **Secrets in state.** `tensorworks_agent.token` is kept in Terraform’s state. Protect the state as you would the token.
 
+## Using it from Pulumi
+
+Pulumi can run this provider as it is, through its [Any Terraform Provider](https://www.pulumi.com/registry/packages/terraform-provider/) package, so there is no separate Pulumi package to install. It needs Pulumi 3.147.0 or newer. In a Pulumi project, run:
+
+```sh
+pulumi package add terraform-provider registry.terraform.io/tensorworks-net/tensorworks
+```
+
+That generates an SDK for the project’s language and records the package in `Pulumi.yaml`. The same resources then exist under Pulumi’s names. `tensorworks_board_column` becomes `tensorworks.BoardColumn`, `project_id` becomes `projectId`, and a data source such as `tensorworks_whoami` becomes the function `getWhoami`.
+
+```typescript
+import * as pulumi from "@pulumi/pulumi";
+import * as tensorworks from "@pulumi/tensorworks";
+
+const launch = new tensorworks.Project("launch", { name: "Launch" });
+
+const plan = new tensorworks.Board("plan", {
+  projectId: launch.id,
+  name: "Plan",
+  columns: [{ name: "Ideas" }, { name: "Doing" }, { name: "Shipped", done: true }],
+});
+
+// an agent for a CI job, with a token of its own
+const deploys = new tensorworks.Agent("deploys", {
+  name: "Deploys",
+  grants: [pulumi.interpolate`${launch.id}/all`],
+});
+
+export const deployToken = deploys.token; // kept as a secret
+```
+
+The provider reads `TENSORWORKS_AGENT_TOKEN` under Pulumi as it does under Terraform. To keep the token in the stack’s configuration instead:
+
+```sh
+pulumi config set --secret tensorworks:agentToken twa_<secret>
+```
+
+Pulumi’s configuration keys are camelCase (`agentToken`, `agentLink`, `accessToken`, `endpoint`). A key written the Terraform way, such as `tensorworks:agent_token`, is ignored without a warning, and the provider then reports that no credentials are set.
+
+Import ids are the same as Terraform’s, listed above:
+
+```sh
+pulumi import tensorworks:index/board:Board plan <project_id>/<board_id>
+```
+
+Everything under “Behaviour worth knowing” holds under Pulumi too, including that nothing is charged for. Version 0.1.1 was run this way with Pulumi 3.279 in YAML and TypeScript programs: creating, updating, putting back a change made in the app, importing and destroying.
+
 ## Developing
 
 ```sh
