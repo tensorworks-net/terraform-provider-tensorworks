@@ -4,7 +4,7 @@
 
 It talks to the [General API](https://tensorworks.net/docs/api/general), the MCP server at `/mcp`. Each call is a stateless JSON-RPC `tools/call` POST (`internal/client`). The API is the only contract: the provider does nothing the API doesn’t offer.
 
-Written in Go with [terraform-plugin-framework](https://developer.hashicorp.com/terraform/plugin/framework) (protocol 6, Terraform 1.0+ or OpenTofu).
+Written in Go with [terraform-plugin-framework](https://developer.hashicorp.com/terraform/plugin/framework) (protocol 6). It runs under Terraform 1.0+ and OpenTofu, and is listed on both the [Terraform Registry](https://registry.terraform.io/providers/tensorworks-net/tensorworks/latest) and the [OpenTofu Registry](https://search.opentofu.org/provider/tensorworks-net/tensorworks/latest) as `tensorworks-net/tensorworks`, so the same `source` works with `terraform init` and `tofu init`.
 
 ## Credentials
 
@@ -171,9 +171,9 @@ internal/provider/*.go        the other resources, by area
 
 ### Publishing
 
-The provider is published from `github.com/tensorworks-net/terraform-provider-tensorworks` to the Terraform Registry as `tensorworks-net/tensorworks`.
+The provider is published from `github.com/tensorworks-net/terraform-provider-tensorworks` to the Terraform Registry and the OpenTofu Registry as `tensorworks-net/tensorworks`. Both pick up a new release by themselves: the Terraform Registry through its webhook on the repo, the OpenTofu Registry when it next scans the repo's releases.
 
 - `make docs` regenerates `docs/` (what the registry shows) from the schemas and `examples/` (`provider/`, and a `resource.tf` and `import.sh` per resource, a `data-source.tf` per data source). Each example names its block `example` and refers to other types’ `example`, so all of them together are one configuration that `terraform validate` checks. The Test workflow fails when a schema changed and `docs/` wasn't regenerated.
 - Pushing a tag such as `v0.1.0` runs the Release workflow. Goreleaser builds a zip per platform, writes the `SHA256SUMS` and the registry manifest (`terraform-registry-manifest.json`, protocol 6), and signs the sums. The registry finds the release through its webhook on the repo.
 - The release key is RSA 4096, `Tensorworks Releases <releases@tensorworks.net>`, fingerprint `025ED1F81FD570331A5854801AC3BE7F64107285`, and it expires on 2028-12-05. The registry holds its public half under the `tensorworks-net` namespace. The repo's Actions secrets hold the private key (`GPG_PRIVATE_KEY`) and its passphrase (`PASSPHRASE`).
-- To extend the key: `gpg --quick-set-expire 025ED1F81FD570331A5854801AC3BE7F64107285 2y`. Then upload the public key to the registry again and update `GPG_PRIVATE_KEY`.
+- To extend the key: `gpg --quick-set-expire 025ED1F81FD570331A5854801AC3BE7F64107285 2y`. Then upload the public key to both registries again (HCP Terraform › Registry › Public namespaces, and the “Submit new Provider Signing Key” issue form on opentofu/registry) and update `GPG_PRIVATE_KEY`.
