@@ -41,7 +41,7 @@ resource "tensorworks_certificate" "uploaded" {
 
 ### Optional
 
-- `certificate_pem` (String) The certificate and its chain, in any order, as PEM.
+- `certificate_pem` (String) The certificate and its chain, in any order, as PEM. No read answers it, so for an imported certificate give the one already uploaded: it is recorded, not uploaded again.
 - `domain` (String) Upload a certificate for this domain (with `certificate_pem` and `private_key_pem`).
 - `host` (String) Order a Let’s Encrypt certificate for this name (a domain held here or a name under it, such as `api.example.com`).
 - `private_key_pem` (String, Sensitive) Its unencrypted private key, as PEM. Kept in the state: protect the state.

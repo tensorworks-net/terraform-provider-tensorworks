@@ -2,7 +2,10 @@
 
 terraform {
   required_providers {
-    tensorworks = { source = "tensorworks-net/tensorworks" }
+    tensorworks = {
+      source  = "tensorworks-net/tensorworks"
+      version = "~> 0.1"
+    }
   }
 }
 

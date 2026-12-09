@@ -227,3 +227,21 @@ func onDestroyAttribute(what string) schema.StringAttribute {
 		MarkdownDescription: "What destroying it does: `archive` (the default) keeps it archived, restorable in the app; `delete` archives it and then deletes it for good, with everything in it" + what + ".",
 	}
 }
+
+// importOnDestroy gives an imported project or resource the default on_destroy, as one Terraform created has it.
+// It is a setting of Terraform's own that no read answers, so without this the first plan after an import would
+// show it being set.
+func importOnDestroy(ctx context.Context, resp *resource.ImportStateResponse) {
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("on_destroy"), destroyArchive)...)
+}
+
+// replaceOnceKnown replaces the resource when the attribute changes from a value the state holds. An imported
+// resource holds none (no read answers it), so the first value the configuration gives is recorded without
+// replacing what was imported.
+var replaceOnceKnown = []planmodifier.String{stringplanmodifier.RequiresReplaceIf(
+	func(_ context.Context, req planmodifier.StringRequest, resp *stringplanmodifier.RequiresReplaceIfFuncResponse) {
+		resp.RequiresReplace = !req.StateValue.IsNull()
+	},
+	"Replaces the resource when this changes, except to record it for one that was imported.",
+	"Replaces the resource when this changes, except to record it for one that was imported.",
+)}

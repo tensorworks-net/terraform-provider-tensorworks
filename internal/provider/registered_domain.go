@@ -303,8 +303,8 @@ func (r *certificateResource) Schema(_ context.Context, _ resource.SchemaRequest
 			"domains_id":           parentAttribute("The domains resource."),
 			"host":                 replace(schema.StringAttribute{Optional: true, MarkdownDescription: "Order a Let’s Encrypt certificate for this name (a domain held here or a name under it, such as `api.example.com`)."}),
 			"domain":               replace(schema.StringAttribute{Optional: true, MarkdownDescription: "Upload a certificate for this domain (with `certificate_pem` and `private_key_pem`)."}),
-			"certificate_pem":      replace(schema.StringAttribute{Optional: true, MarkdownDescription: "The certificate and its chain, in any order, as PEM."}),
-			"private_key_pem":      replace(schema.StringAttribute{Optional: true, Sensitive: true, MarkdownDescription: "Its unencrypted private key, as PEM. Kept in the state: protect the state."}),
+			"certificate_pem":      schema.StringAttribute{Optional: true, PlanModifiers: replaceOnceKnown, MarkdownDescription: "The certificate and its chain, in any order, as PEM. No read answers it, so for an imported certificate give the one already uploaded: it is recorded, not uploaded again."},
+			"private_key_pem":      schema.StringAttribute{Optional: true, Sensitive: true, PlanModifiers: replaceOnceKnown, MarkdownDescription: "Its unencrypted private key, as PEM. Kept in the state: protect the state."},
 			"wait":                 schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(true), MarkdownDescription: "Wait at create until a Let’s Encrypt certificate is issued. Default true."},
 			"wait_timeout_minutes": schema.Int64Attribute{Optional: true, MarkdownDescription: "How long `wait` waits. Default 10."},
 			"authority":            schema.StringAttribute{Computed: true, PlanModifiers: keep, MarkdownDescription: "`letsencrypt` or `uploaded`."},
@@ -425,7 +425,8 @@ func (r *certificateResource) Read(ctx context.Context, req resource.ReadRequest
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 }
 
-// Update changes only how creating waits (everything else replaces it).
+// Update changes only how creating waits, and records the PEMs an imported certificate's configuration gives
+// (everything else replaces it).
 func (r *certificateResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state certificateModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
@@ -434,6 +435,7 @@ func (r *certificateResource) Update(ctx context.Context, req resource.UpdateReq
 		return
 	}
 	state.Wait, state.WaitTimeout = plan.Wait, plan.WaitTimeout
+	state.CertificatePEM, state.PrivateKeyPEM = plan.CertificatePEM, plan.PrivateKeyPEM
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 }
 

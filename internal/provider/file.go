@@ -220,7 +220,8 @@ func (r *fileResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 	}
 }
 
-// import id: project_id/space_id/file_id (its content is not read back, so the next apply uploads the configured content)
+// import id: project_id/space_id/file_id (its content is not read back: the next apply records the configured
+// content, and uploads it only if it is not the file's)
 func (r *fileResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	importParts(ctx, req, resp, "project_id", "space_id", "id")
 }

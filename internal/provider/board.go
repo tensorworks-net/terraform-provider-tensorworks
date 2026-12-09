@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
@@ -191,8 +192,8 @@ func (r *boardColumnResource) Schema(_ context.Context, _ resource.SchemaRequest
 			"project_id": projectIDAttribute(),
 			"board_id":   parentAttribute("The board."),
 			"adopt_column_id": schema.StringAttribute{
-				Optional: true, Validators: []validator.String{hexID}, PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
-				MarkdownDescription: "Manage a column the board already has (one of `tensorworks_board.default_column_ids`) instead of adding one.",
+				Optional: true, Validators: []validator.String{hexID}, PlanModifiers: []planmodifier.String{adoptedColumnPlan},
+				MarkdownDescription: "Manage a column the board already has (one of `tensorworks_board.default_column_ids`) instead of adding one. Changing it makes a new column, except to name the column this already is (after an import, say).",
 			},
 			"before_column_id": schema.StringAttribute{
 				Optional: true, Validators: []validator.String{hexID},
@@ -210,6 +211,18 @@ func (r *boardColumnResource) Schema(_ context.Context, _ resource.SchemaRequest
 		},
 	}
 }
+
+// adopt_column_id replaces the column when it changes, unless it now names the column this already is: an
+// imported column whose configuration adopts it is the same column, and must not be deleted and made again.
+var adoptedColumnPlan = stringplanmodifier.RequiresReplaceIf(
+	func(ctx context.Context, req planmodifier.StringRequest, resp *stringplanmodifier.RequiresReplaceIfFuncResponse) {
+		var id types.String
+		resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("id"), &id)...)
+		resp.RequiresReplace = !(known(req.PlanValue) && req.PlanValue.Equal(id))
+	},
+	"Replaces the column when this changes, unless it names the column this already is.",
+	"Replaces the column when this changes, unless it names the column this already is.",
+)
 
 func (r *boardColumnResource) scope(m *boardColumnModel, more map[string]any) map[string]any {
 	return client.Scope(m.ProjectID.ValueString(), m.BoardID.ValueString(), more)

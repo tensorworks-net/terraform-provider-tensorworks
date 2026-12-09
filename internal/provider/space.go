@@ -186,6 +186,7 @@ func (r *spaceResource[M]) Delete(ctx context.Context, req resource.DeleteReques
 
 func (r *spaceResource[M]) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	importParts(ctx, req, resp, "project_id", "id")
+	importOnDestroy(ctx, resp)
 }
 
 func isGone(err error) bool { return client.IsNotFound(err) }

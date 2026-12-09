@@ -75,9 +75,9 @@ terraform import tensorworks_dns_record.app       <project_id>/<domains_id>/exam
 terraform import tensorworks_domain_contact.owner <project_id>/<domains_id>/owner      # or .../example.com/owner
 terraform import tensorworks_domain_mail.mail     <project_id>/<domains_id>/example.com
 terraform import tensorworks_registered_domain.x  <project_id>/<domains_id>/example.com
-terraform import tensorworks_certificate.api      <project_id>/<domains_id>/<certificate id>    # an uploaded one is replaced: its key can't be read back
+terraform import tensorworks_certificate.api      <project_id>/<domains_id>/<certificate id>    # an uploaded one: give its PEMs, which are recorded, not uploaded again
 terraform import tensorworks_calendar_event.daily <project_id>/<calendar_id>/<event id>
-terraform import tensorworks_file.logo            <project_id>/<space_id>/<sha256>     # the next apply uploads the configured content
+terraform import tensorworks_file.logo            <project_id>/<space_id>/<sha256>     # give its content: nothing is uploaded when it matches
 terraform import tensorworks_role.readers         <role_id>
 terraform import tensorworks_agent.ci             <agent id>                          # no token: it was shown only once
 terraform import tensorworks_member.dana          <person id>

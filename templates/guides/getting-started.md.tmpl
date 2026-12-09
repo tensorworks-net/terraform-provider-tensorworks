@@ -97,7 +97,7 @@ Destroying a project or resource archives it, so it can be restored in the app. 
 
 ## Next steps
 
-- Bring in what you already have with `terraform import`. A resource's page shows its import id.
+- Bring in what you already have: [Importing what you already have](importing) goes from an existing project to a plan with no changes.
 - Manage the team with [`tensorworks_role`](../resources/role), [`tensorworks_agent`](../resources/agent) and [`tensorworks_member`](../resources/member).
 - Host a domain's DNS with [`tensorworks_hosted_domain`](../resources/hosted_domain) and [`tensorworks_dns_record`](../resources/dns_record), and serve a website on it with [`tensorworks_website_address`](../resources/website_address).
 - Read the [Tensorworks guides](https://tensorworks.net/docs/guides) for how boards, chat, files, calendars and websites work in the app.

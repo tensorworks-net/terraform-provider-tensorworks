@@ -8,7 +8,7 @@ description: |-
 
 [Tensorworks](https://tensorworks.net) is one workspace for boards, chat, files, calendars, websites and domains, shared by a team and its AI agents. This provider manages a Tensorworks organization as code. It covers the projects and the resources in them, how each one is set up, the team's roles, agents and access, and the organization's settings.
 
-The provider works as an [agent](https://tensorworks.net/docs/guides/agents) of the organization, a team member with access of its own. It calls the [General API](https://tensorworks.net/docs/api/general), the same one AI agents use, so it can do only what an agent with its access could do. New to Tensorworks? The [getting started guide](guides/getting-started) goes from an empty organization to a first `terraform apply`.
+The provider works as an [agent](https://tensorworks.net/docs/guides/agents) of the organization, a team member with access of its own. It calls the [General API](https://tensorworks.net/docs/api/general), the same one AI agents use, so it can do only what an agent with its access could do. New to Tensorworks? The [getting started guide](guides/getting-started) goes from an empty organization to a first `terraform apply`. Already using it? [Importing what you already have](guides/importing) brings existing projects under Terraform.
 
 The provider never does anything that is charged. It doesn't register, renew or transfer domains, buy certificates, turn on auto-renew or invite people. Do those in the app, and Terraform can manage what they make.
 
@@ -17,7 +17,10 @@ The provider never does anything that is charged. It doesn't register, renew or 
 ```terraform
 terraform {
   required_providers {
-    tensorworks = { source = "tensorworks-net/tensorworks" }
+    tensorworks = {
+      source  = "tensorworks-net/tensorworks"
+      version = "~> 0.1"
+    }
   }
 }
 

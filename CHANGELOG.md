@@ -1,3 +1,13 @@
+## 0.1.2 (December 9, 2026)
+
+Importing:
+- A guide, [Importing what you already have](https://registry.terraform.io/providers/tensorworks-net/tensorworks/latest/docs/guides/importing): import a project and a board, let Terraform write the matching configuration, and confirm with `terraform plan -detailed-exitcode` that nothing changes.
+- An imported project, board, chatroom, files, calendar, website or domains resource has `on_destroy = "archive"`, the default. The first plan after an import used to show it being set.
+- `tensorworks_board_column`: setting `adopt_column_id` to an imported column's own id no longer replaces the column.
+- `tensorworks_certificate`: an imported uploaded certificate is no longer replaced. Its `certificate_pem` and `private_key_pem` are recorded from the configuration.
+
+Examples pin the provider version (`~> 0.1`).
+
 ## 0.1.1 (December 6, 2026)
 
 Documentation only:

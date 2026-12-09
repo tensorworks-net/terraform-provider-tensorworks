@@ -43,7 +43,7 @@ resource "tensorworks_board_column" "shipped" {
 
 ### Optional
 
-- `adopt_column_id` (String) Manage a column the board already has (one of `tensorworks_board.default_column_ids`) instead of adding one.
+- `adopt_column_id` (String) Manage a column the board already has (one of `tensorworks_board.default_column_ids`) instead of adding one. Changing it makes a new column, except to name the column this already is (after an import, say).
 - `before_column_id` (String) The column it comes just before (another `tensorworks_board_column`’s `id`). Columns given this way keep that order: one moved in the app is moved back. Unset to leave its place alone.
 - `done` (Boolean) Whether its cards count as finished (sprints and burndowns count them so).
 - `forward_to` (String) A column of another board where cards moved into this one go on to, as `owner_id/project_id/board_id/column_id`. Unset for none.
