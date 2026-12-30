@@ -20,6 +20,7 @@ func newWhoamiDataSource() datasource.DataSource { return &whoamiDataSource{} }
 
 type whoamiModel struct {
 	OrganizationID types.String `tfsdk:"organization_id"`
+	UserID         types.String `tfsdk:"user_id"`
 	AgentID        types.String `tfsdk:"agent_id"`
 	Name           types.String `tfsdk:"name"`
 	FullAccess     types.Bool   `tfsdk:"full_access"`
@@ -31,10 +32,11 @@ func (d *whoamiDataSource) Metadata(_ context.Context, req datasource.MetadataRe
 
 func (d *whoamiDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "The agent the provider works as, and its organization. The organization’s id is also its Home project’s id.",
+		MarkdownDescription: "The agent the provider works as, the person it acts for, and its organization. The organization’s id is also its Home project’s id.",
 		Attributes: map[string]schema.Attribute{
 			"organization_id": schema.StringAttribute{Computed: true, MarkdownDescription: "The organization (and its Home project)."},
-			"agent_id":        schema.StringAttribute{Computed: true, MarkdownDescription: "The agent’s id on the team."},
+			"user_id":         schema.StringAttribute{Computed: true, MarkdownDescription: "The account the agent acts for: who its work is by."},
+			"agent_id":        schema.StringAttribute{Computed: true, MarkdownDescription: "The agent’s id."},
 			"name":            schema.StringAttribute{Computed: true, MarkdownDescription: "The agent’s name."},
 			"full_access":     schema.BoolAttribute{Computed: true, MarkdownDescription: "Whether it has full access (needed to create, rename or archive projects and resources, and to spend money)."},
 		},
@@ -48,7 +50,7 @@ func (d *whoamiDataSource) Read(ctx context.Context, _ datasource.ReadRequest, r
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, whoamiModel{
-		OrganizationID: types.StringValue(me.Organization), AgentID: types.StringValue(me.ID), Name: types.StringValue(me.Name), FullAccess: types.BoolValue(me.Access == "full"),
+		OrganizationID: types.StringValue(me.Organization), UserID: types.StringValue(me.UserID), AgentID: types.StringValue(me.ID), Name: types.StringValue(me.Name), FullAccess: types.BoolValue(me.Access == "full"),
 	})...)
 }
 
@@ -252,11 +254,14 @@ func (d *teamDataSource) Metadata(_ context.Context, req datasource.MetadataRequ
 
 func (d *teamDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "The organization’s team: its people (invited until they accept) and agents. Use `by_email` to find the id a `tensorworks_member` takes. Needs an agent with full access.",
+		MarkdownDescription: "The organization’s team: its people (invited until they accept). Use `by_email` to find the id a `tensorworks_member` takes. Needs an agent with full access.",
 		Attributes: map[string]schema.Attribute{
-			"members":        schema.ListAttribute{ElementType: memberType, Computed: true, MarkdownDescription: "Each one’s `id`, `kind` (`person` or `agent`), `name`, `email`, `status`, `owner`, `admin`, `guest`, `full` and `role_ids`."},
-			"by_email":       schema.MapAttribute{ElementType: types.StringType, Computed: true, MarkdownDescription: "Each person’s id, by email (lowercase)."},
-			"agents_by_name": schema.MapAttribute{ElementType: types.StringType, Computed: true, MarkdownDescription: "Each agent’s id, by name."},
+			"members":  schema.ListAttribute{ElementType: memberType, Computed: true, MarkdownDescription: "Each one’s `id`, `kind` (`person`), `name`, `email`, `status`, `owner`, `admin`, `guest`, `full` and `role_ids`."},
+			"by_email": schema.MapAttribute{ElementType: types.StringType, Computed: true, MarkdownDescription: "Each person’s id, by email (lowercase)."},
+			"agents_by_name": schema.MapAttribute{
+				ElementType: types.StringType, Computed: true, MarkdownDescription: "Empty: agents belong to the people who connect them, and are no longer listed on the team.",
+				DeprecationMessage: "Agents belong to the people who connect them, and are no longer listed on the team. This is always empty.",
+			},
 		},
 	}
 }

@@ -3,20 +3,20 @@
 page_title: "tensorworks_team Data Source - tensorworks"
 subcategory: ""
 description: |-
-  The organization’s team: its people (invited until they accept) and agents. Use by_email to find the id a tensorworks_member takes. Needs an agent with full access.
+  The organization’s team: its people (invited until they accept). Use by_email to find the id a tensorworks_member takes. Needs an agent with full access.
 ---
 
 # tensorworks_team (Data Source)
 
-The organization’s team: its people (invited until they accept) and agents. Use `by_email` to find the id a `tensorworks_member` takes. Needs an agent with full access.
+The organization’s team: its people (invited until they accept). Use `by_email` to find the id a `tensorworks_member` takes. Needs an agent with full access.
 
 ## Example Usage
 
 ```terraform
 data "tensorworks_team" "example" {}
 
-output "agents" {
-  value = data.tensorworks_team.example.agents_by_name
+output "ids_by_email" {
+  value = data.tensorworks_team.example.by_email
 }
 ```
 
@@ -25,9 +25,9 @@ output "agents" {
 
 ### Read-Only
 
-- `agents_by_name` (Map of String) Each agent’s id, by name.
+- `agents_by_name` (Map of String, Deprecated) Empty: agents belong to the people who connect them, and are no longer listed on the team.
 - `by_email` (Map of String) Each person’s id, by email (lowercase).
-- `members` (List of Object) Each one’s `id`, `kind` (`person` or `agent`), `name`, `email`, `status`, `owner`, `admin`, `guest`, `full` and `role_ids`. (see [below for nested schema](#nestedatt--members))
+- `members` (List of Object) Each one’s `id`, `kind` (`person`), `name`, `email`, `status`, `owner`, `admin`, `guest`, `full` and `role_ids`. (see [below for nested schema](#nestedatt--members))
 
 <a id="nestedatt--members"></a>
 ### Nested Schema for `members`

@@ -3,12 +3,12 @@
 page_title: "tensorworks_member Resource - tensorworks"
 subcategory: ""
 description: |-
-  The access of someone already on the team: a person, or an agent connected with sign-in (tensorworks_agent makes agents of its own). It never invites anyone, since people who join can be billed as seats: invite people in the app. Needs an agent with full access. The owner’s access can’t be changed.
+  The access of someone already on the team. It never invites anyone, since people who join can be billed as seats: invite people in the app. Needs an agent with full access. The owner’s access can’t be changed.
 ---
 
 # tensorworks_member (Resource)
 
-The access of someone already on the team: a person, or an agent connected with sign-in (`tensorworks_agent` makes agents of its own). It never invites anyone, since people who join can be billed as seats: invite people in the app. Needs an agent with full access. The owner’s access can’t be changed.
+The access of someone already on the team. It never invites anyone, since people who join can be billed as seats: invite people in the app. Needs an agent with full access. The owner’s access can’t be changed.
 
 ## Example Usage
 
@@ -29,7 +29,7 @@ resource "tensorworks_member" "example" {
 
 ### Required
 
-- `collaborator_id` (String) The person (or agent connected with sign-in) on the team, from the `tensorworks_people` data source or the app.
+- `collaborator_id` (String) The person on the team, from the `tensorworks_team` data source (`by_email`).
 
 ### Optional
 
@@ -43,11 +43,11 @@ resource "tensorworks_member" "example" {
 
 ### Read-Only
 
-- `email` (String) A person’s email address.
+- `email` (String) Their email address.
 - `id` (String) The same as `collaborator_id`.
-- `kind` (String) `person` or `agent`.
+- `kind` (String) `person`.
 - `name` (String) Their name.
-- `status` (String) `invited` until a person accepts, then `active`.
+- `status` (String) `invited` until they accept, then `active`.
 
 ## Import
 

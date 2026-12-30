@@ -3,12 +3,12 @@
 page_title: "tensorworks_role Resource - tensorworks"
 subcategory: ""
 description: |-
-  A role of the organization: access that people and agents are given together (role_ids). Needs an agent with full access. Destroying it deletes the role; those who held it keep the rest of their access.
+  A role of the organization: access that people are given together (role_ids). Needs an agent with full access. Destroying it deletes the role; those who held it keep the rest of their access.
 ---
 
 # tensorworks_role (Resource)
 
-A role of the organization: access that people and agents are given together (`role_ids`). Needs an agent with full access. Destroying it deletes the role; those who held it keep the rest of their access.
+A role of the organization: access that people are given together (`role_ids`). Needs an agent with full access. Destroying it deletes the role; those who held it keep the rest of their access.
 
 ## Example Usage
 

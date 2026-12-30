@@ -298,9 +298,10 @@ func truncate(s string, n int) string {
 	return s[:n] + "…"
 }
 
-// Whoami is the agent the credential names, and the organization it works in.
+// Whoami is the agent the credential names, the account it acts for, and the organization it works in.
 type Whoami struct {
 	Organization string `json:"organization"`
+	UserID       string `json:"user_id"`
 	ID           string `json:"id"`
 	Name         string `json:"name"`
 	Access       string `json:"access"`

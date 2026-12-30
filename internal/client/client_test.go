@@ -45,10 +45,10 @@ func TestCallDecodesJSONAndEventStreams(t *testing.T) {
 		srv := fake(t, sse, map[string]struct {
 			text    string
 			isError bool
-		}{"whoami": {text: `{"organization":"o1","id":"a1","name":"TF","access":"full"}`}})
+		}{"whoami": {text: `{"user_id":"u1","organization":"o1","id":"a1","name":"TF","access":"full"}`}})
 		c := New(srv.URL, "", "test")
 		me, err := c.Me(context.Background())
-		if err != nil || me.Organization != "o1" || me.Access != "full" {
+		if err != nil || me.Organization != "o1" || me.UserID != "u1" || me.Access != "full" {
 			t.Errorf("sse=%v: got %+v, %v", sse, me, err)
 		}
 		srv.Close()

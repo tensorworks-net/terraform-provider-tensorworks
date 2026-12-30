@@ -39,8 +39,8 @@ func (p *tensorworksProvider) Metadata(_ context.Context, _ provider.MetadataReq
 func (p *tensorworksProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manage a Tensorworks organization: projects, boards, chatrooms, files, calendars, websites, domains, its team and its settings. " +
-			"The provider works as an agent of the organization. Create one in **Manage org › Users › Invite agent › An agent that can’t sign in** " +
-			"with full access (only full access may create, rename or delete projects and resources, or manage the team) and pass its token as `agent_token`: " +
+			"The provider works as an agent of yours: it acts on your behalf in one organization, with the access you have there. Connect one in **Account › Connected agents › Connect with a private MCP link** " +
+			"as an owner or admin (only full access may create, rename or delete projects and resources, or manage the team) and pass its token as `agent_token`: " +
 			"the agent’s link secret with `twa_` in front, or a token it made (`create_token`). The provider never does anything that is billed.",
 		Attributes: map[string]schema.Attribute{
 			"agent_token": schema.StringAttribute{

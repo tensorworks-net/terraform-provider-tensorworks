@@ -1,3 +1,16 @@
+## 0.2.0 (December 30, 2026)
+
+Agents now belong to the person who connects them, and work on that person's behalf. Tensorworks no longer has agents of an organization's own, so its API can't create, change or remove one, and neither can this provider.
+
+- `tensorworks_agent` is deprecated. An agent made with version 0.1 keeps working, stays in the state as it is, and its `token` and `link` can still be read. Creating or changing one is an error that says where agents are connected now: **Account › Connected agents › Connect with a private MCP link**. Destroying one only takes it out of the state, with a warning: the organization's owner can disconnect it in the app. It can no longer be imported.
+- `tensorworks_team`: `agents_by_name` is deprecated and always empty, and `members` lists people only.
+- `tensorworks_member` and `tensorworks_role` are for people only.
+- `tensorworks_whoami` has `user_id`, the account the agent acts for.
+- The setup steps in the documentation follow the app's: the provider's token comes from an agent of yours, whose access follows your own.
+- The complete example can be destroyed in one go: its website is deleted along with the project it is in.
+
+**Upgrading:** nothing to do unless you have a `tensorworks_agent`. Then leave its configuration as it is for as long as you use its token. Once you don't, take it out with a `removed` block or `terraform state rm`.
+
 ## 0.1.2 (December 9, 2026)
 
 Importing:

@@ -16,11 +16,11 @@ import (
 	"github.com/tensorworks-net/terraform-provider-tensorworks/internal/client"
 )
 
-// The team: roles, agents, and the access of the people on it. Only an agent with full access can manage it.
+// The team: roles, and the access of the people on it. Only an agent with full access can manage it.
 // Nothing here invites anyone: a person who joins is a seat, which Pro (past its included seats) and Enterprise
 // bill, and the provider never spends the organization's money (client.charges refuses team_invite).
 
-// access is what a role grants, and what a person or agent may open besides its roles.
+// access is what a role grants, and what a person may open besides their roles.
 type access struct {
 	Grants    types.Set `tfsdk:"grants"`
 	Limits    types.Map `tfsdk:"limits"`
@@ -124,7 +124,7 @@ func (r *roleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp 
 	attrs["id"] = idAttribute("The role id.")
 	attrs["name"] = schema.StringAttribute{Required: true, MarkdownDescription: "1–100 characters."}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A role of the organization: access that people and agents are given together (`role_ids`). Needs an agent with full access. Destroying it deletes the role; those who held it keep the rest of their access.",
+		MarkdownDescription: "A role of the organization: access that people are given together (`role_ids`). Needs an agent with full access. Destroying it deletes the role; those who held it keep the rest of their access.",
 		Attributes:          attrs,
 	}
 }
@@ -211,7 +211,7 @@ func (r *roleResource) ImportState(ctx context.Context, req resource.ImportState
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-// ---------------------------------------------------------------- a collaborator: a person or agent of the team
+// ---------------------------------------------------------------- a collaborator: a person of the team
 
 type collaboratorJSON struct {
 	ID      string   `json:"id"`
@@ -226,8 +226,6 @@ type collaboratorJSON struct {
 	Full    bool     `json:"full"`
 	RoleIDs []string `json:"role_ids"`
 	accessJSON
-	Link  string `json:"link"`
-	Token string `json:"token"`
 }
 
 func getCollaborator(ctx context.Context, c *client.Client, id string) (*collaboratorJSON, error) {
@@ -242,7 +240,7 @@ func getCollaborator(ctx context.Context, c *client.Client, id string) (*collabo
 	return &got, nil
 }
 
-// the access a person or agent holds besides its roles, and the roles
+// the access a person holds besides their roles, and the roles
 type heldAccess struct {
 	Full    types.Bool `tfsdk:"full"`
 	RoleIDs types.Set  `tfsdk:"role_ids"`
@@ -297,6 +295,14 @@ func setAccess(ctx context.Context, c *client.Client, id string, h *heldAccess, 
 
 // ---------------------------------------------------------------- tensorworks_agent
 
+// Agents belong to the person who connects them since 2026-12-23, and the API no longer makes, reads, changes or
+// removes one of the team's (team_create_agent and team_rename_agent are gone, team_get answers people only). The
+// ones Terraform made keep working with the tokens in its state, so the resource stays for configurations that have
+// one: it keeps its state as it is, and refuses what can't be done anymore, saying where it is done now.
+
+const agentsMoved = "An agent now belongs to the person who connects it, and the API can no longer create or change one. " +
+	"Connect one in the app, under Account › Connected agents › Connect with a private MCP link."
+
 type agentResource struct{ base }
 
 func newAgentResource() resource.Resource { return &agentResource{} }
@@ -318,82 +324,28 @@ func (r *agentResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 	secret := func(d string) schema.StringAttribute {
 		return schema.StringAttribute{Computed: true, Sensitive: true, MarkdownDescription: d, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}}
 	}
-	attrs["id"] = idAttribute("The agent’s id on the team.")
+	attrs["id"] = idAttribute("The agent’s id.")
 	attrs["name"] = schema.StringAttribute{Required: true, MarkdownDescription: "1–100 characters."}
-	attrs["token"] = secret("Its token (`twa_…`), for `Authorization: Bearer` on `/mcp` (this provider’s `agent_token`). Known only to the Terraform that created it: imported agents have none.")
-	attrs["link"] = secret("Its MCP link, the same secret in an address. Known only to the Terraform that created it.")
+	attrs["token"] = secret("Its token (`twa_…`), for `Authorization: Bearer` on `/mcp` (this provider’s `agent_token`).")
+	attrs["link"] = secret("Its MCP link, the same secret in an address.")
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "An agent of the organization that can’t sign in, with access of its own (full access, roles or grants; at least one). Needs an agent with full access. Its token is kept in Terraform’s state, so protect the state as you would the token. Destroying it removes the agent: its link and tokens stop working.",
-		Attributes:          attrs,
+		DeprecationMessage: agentsMoved + " An agent this resource made keeps working. Remove it from the configuration when you no longer need its token there.",
+		MarkdownDescription: "An agent made with version 0.1 of this provider. An agent now belongs to the person who connects it, so this can no longer create, change or remove one: " +
+			"connect agents in the app, under **Account › Connected agents**. An agent already in Terraform’s state keeps working, and its `token` and `link` stay readable here. " +
+			"Destroying this only takes it out of the state.",
+		Attributes: attrs,
 	}
 }
 
-func (r *agentResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var plan agentModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	args := map[string]any{"name": plan.Name.ValueString()}
-	plan.heldAccess.args(ctx, args, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	var made collaboratorJSON
-	if err := r.client.Call(ctx, "team_create_agent", args, &made); err != nil {
-		apiError(&resp.Diagnostics, "creating the agent", err)
-		return
-	}
-	plan.ID, plan.Token, plan.Link = types.StringValue(made.ID), types.StringValue(made.Token), types.StringValue(made.Link)
-	plan.heldAccess.read(&made)
-	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+func (r *agentResource) Create(_ context.Context, _ resource.CreateRequest, resp *resource.CreateResponse) {
+	resp.Diagnostics.AddError("Agents can’t be created with Terraform anymore", agentsMoved)
 }
 
-func (r *agentResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var state agentModel
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	got, err := getCollaborator(ctx, r.client, state.ID.ValueString())
-	if err != nil {
-		apiError(&resp.Diagnostics, "reading the agent", err)
-		return
-	}
-	if got == nil || got.Kind != "agent" {
-		resp.State.RemoveResource(ctx)
-		return
-	}
-	state.Name = types.StringValue(got.Name)
-	state.heldAccess.read(got)
-	if state.Token.IsUnknown() {
-		state.Token, state.Link = types.StringNull(), types.StringNull()
-	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
-}
+// (nothing answers a team's agent anymore, so what is known of it is what the state holds)
+func (r *agentResource) Read(_ context.Context, _ resource.ReadRequest, _ *resource.ReadResponse) {}
 
-func (r *agentResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var plan, state agentModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	plan.ID, plan.Token, plan.Link = state.ID, state.Token, state.Link
-	if !plan.Name.Equal(state.Name) {
-		if err := r.client.Call(ctx, "team_rename_agent", map[string]any{"collaborator_id": state.ID.ValueString(), "name": plan.Name.ValueString()}, nil); err != nil {
-			apiError(&resp.Diagnostics, "renaming the agent", err)
-			return
-		}
-	}
-	if plan.heldAccess.changed(&state.heldAccess) {
-		got := setAccess(ctx, r.client, state.ID.ValueString(), &plan.heldAccess, &resp.Diagnostics)
-		if got == nil {
-			return
-		}
-		plan.heldAccess.read(got)
-	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
+func (r *agentResource) Update(_ context.Context, _ resource.UpdateRequest, resp *resource.UpdateResponse) {
+	resp.Diagnostics.AddError("Agents can’t be changed with Terraform anymore", agentsMoved+" Put the configuration back as it was to keep this one as it is.")
 }
 
 func (r *agentResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -402,13 +354,9 @@ func (r *agentResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.client.Call(ctx, "team_remove", map[string]any{"collaborator_id": state.ID.ValueString()}, nil); err != nil && !isGone(err) {
-		apiError(&resp.Diagnostics, "removing the agent", err)
-	}
-}
-
-func (r *agentResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+	resp.Diagnostics.AddWarning("The agent still works",
+		"“"+state.Name.ValueString()+"” is no longer in Terraform’s state, but its token was not revoked: the API can’t remove an agent anymore. "+
+			"The organization’s owner can disconnect it in the app, under Account › Connected agents.")
 }
 
 // ---------------------------------------------------------------- tensorworks_member
@@ -448,16 +396,16 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	attrs["id"] = idAttribute("The same as `collaborator_id`.")
 	attrs["collaborator_id"] = schema.StringAttribute{
 		Required: true, Validators: []validator.String{hexID}, PlanModifiers: requiresReplaceString,
-		MarkdownDescription: "The person (or agent connected with sign-in) on the team, from the `tensorworks_people` data source or the app.",
+		MarkdownDescription: "The person on the team, from the `tensorworks_team` data source (`by_email`).",
 	}
 	attrs["admin"] = schema.BoolAttribute{Optional: true, MarkdownDescription: "Whether they are an admin, who runs the organization’s team and settings. Unset to leave it as it is."}
 	attrs["remove_on_destroy"] = schema.BoolAttribute{Optional: true, MarkdownDescription: "Whether destroying this removes them from the team. Default false: they stay, with the access they have, and Terraform stops managing it."}
-	attrs["kind"] = computed("`person` or `agent`.")
+	attrs["kind"] = computed("`person`.")
 	attrs["name"] = computed("Their name.")
-	attrs["email"] = computed("A person’s email address.")
-	attrs["status"] = computed("`invited` until a person accepts, then `active`.")
+	attrs["email"] = computed("Their email address.")
+	attrs["status"] = computed("`invited` until they accept, then `active`.")
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "The access of someone already on the team: a person, or an agent connected with sign-in (`tensorworks_agent` makes agents of its own). " +
+		MarkdownDescription: "The access of someone already on the team. " +
 			"It never invites anyone, since people who join can be billed as seats: invite people in the app. Needs an agent with full access. The owner’s access can’t be changed.",
 		Attributes: attrs,
 	}

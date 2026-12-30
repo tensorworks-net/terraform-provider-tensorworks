@@ -1,6 +1,6 @@
 # Terraform provider for Tensorworks
 
-`terraform-provider-tensorworks` manages a Tensorworks organization as code: projects, the resources in them (boards, chatrooms, files, calendars, websites, domains) and how each one is set up, the team’s roles, agents and access, and the organization’s settings. Phone numbers, CRMs and dashboards aren’t covered yet; they come once they’re available to every organization.
+`terraform-provider-tensorworks` manages a Tensorworks organization as code: projects, the resources in them (boards, chatrooms, files, calendars, websites, domains) and how each one is set up, the team’s roles and access, and the organization’s settings. Phone numbers, CRMs and dashboards aren’t covered yet; they come once they’re available to every organization.
 
 It talks to the [General API](https://tensorworks.net/docs/api/general), the MCP server at `/mcp`. Each call is a stateless JSON-RPC `tools/call` POST (`internal/client`). The API is the only contract: the provider does nothing the API doesn’t offer.
 
@@ -8,9 +8,11 @@ Written in Go with [terraform-plugin-framework](https://developer.hashicorp.com/
 
 ## Credentials
 
-The provider works as an **agent** of the organization, a team member with access of its own. Create one as an owner or admin under **Manage org › Users › Invite agent › An agent that can’t sign in**, give it **full access** and copy its link. Only full access can create, rename or delete projects and resources, or manage the team and the organization’s settings.
+The provider works as an **agent** of yours. It acts on your behalf in one organization with the access you have there, and what it does carries your name, with the agent tagged as co-author. As an owner or admin, open **Account › Connected agents**, choose **Connect with a private MCP link**, name it, pick the organization and copy the link. Only full access can create, rename or delete projects and resources, or manage the team and the organization’s settings, and an owner’s or admin’s agent has it.
 
-Its token is the secret at the end of the link with `twa_` in front: `https://tensorworks.net/mcp/a/<secret>` becomes `twa_<secret>`. The agent can also make tokens of its own with the `create_token` tool, which is how to rotate one without making a new agent.
+The agent’s access follows yours: if you lose access or leave the organization, Terraform does too. For an organization several people manage, connect it from an account that will stay.
+
+Its token is the secret at the end of the link with `twa_` in front: `https://tensorworks.net/mcp/a/<secret>` becomes `twa_<secret>`. The agent can also make tokens of its own with the `create_token` tool, which is how to rotate one without connecting a new agent.
 
 ```hcl
 provider "tensorworks" {}   # reads TENSORWORKS_AGENT_TOKEN
@@ -50,21 +52,21 @@ provider "tensorworks" {}   # reads TENSORWORKS_AGENT_TOKEN
 | `tensorworks_domain_mail` | A mail provider’s MX, SPF and DKIM records on a domain | Removes those records |
 | `tensorworks_website_address` | Serves a website at `www.example.com` (or the apex) | Disconnects it |
 | `tensorworks_role` | A role: grants, limits, abilities | Deletes it |
-| `tensorworks_agent` | An agent that can’t sign in, with its access; `token` and `link` are known to the Terraform that made it | Removes it |
+| `tensorworks_agent` | Deprecated. An agent made with version 0.1, whose `token` and `link` stay readable. It can’t be created or changed anymore: agents belong to the people who connect them, under **Account › Connected agents** | Nothing: disconnect it in the app |
 | `tensorworks_member` | The access (and admin standing) of a person already on the team. It never invites | Nothing, unless `remove_on_destroy` |
 | `tensorworks_organization` | The organization’s name, maximum file size, ways of adding people, branding colors and logo (Enterprise) | Nothing |
 | `tensorworks_org_domain` | An email domain of the organization (Enterprise), verified by TXT record | Removes it |
 
 | Data source | |
 |---|---|
-| `tensorworks_whoami` | The agent, its organization (whose id is also the Home project’s), whether its access is full |
+| `tensorworks_whoami` | The agent, the person it acts for, its organization (whose id is also the Home project’s), whether its access is full |
 | `tensorworks_project` | A project by id or name (`"Home"` for the organization’s Home) |
 | `tensorworks_space` | A resource of a project by id, or by kind and name, for one Terraform did not create |
 | `tensorworks_people` | The people a resource is open to, with `by_email` |
 | `tensorworks_sign_in` | Single sign-on connections and synced directories (Enterprise), read only |
-| `tensorworks_team` | The organization’s people and agents, with `by_email` (the id `tensorworks_member` takes) and `agents_by_name` |
+| `tensorworks_team` | The organization’s people, with `by_email` (the id `tensorworks_member` takes) |
 
-Every resource but the release can be imported. Ids are the parts of the path, joined by `/`:
+Every resource but the release and the deprecated agent can be imported. Ids are the parts of the path, joined by `/`:
 
 ```sh
 terraform import tensorworks_board.roadmap        <project_id>/<board_id>
@@ -79,7 +81,6 @@ terraform import tensorworks_certificate.api      <project_id>/<domains_id>/<cer
 terraform import tensorworks_calendar_event.daily <project_id>/<calendar_id>/<event id>
 terraform import tensorworks_file.logo            <project_id>/<space_id>/<sha256>     # give its content: nothing is uploaded when it matches
 terraform import tensorworks_role.readers         <role_id>
-terraform import tensorworks_agent.ci             <agent id>                          # no token: it was shown only once
 terraform import tensorworks_member.dana          <person id>
 terraform import tensorworks_organization.org     <organization id>
 terraform import tensorworks_org_domain.corp      example.com
@@ -96,7 +97,7 @@ terraform import tensorworks_org_domain.corp      example.com
 - **Retries.** Every write is sent with an idempotency key, so a write that timed out is sent again safely. A `429` is retried after the wait it names.
 - **Ids that change.** Renaming a website template, renaming or moving a file folder, updating a DNS record and changing a file’s content each give it a new id. The provider follows the change; anything referencing the old id is updated on the same apply.
 - **Settings left out are left alone.** Optional settings (board mode, sprint length, calendar color, the organization’s name) are read back and kept as they are unless the configuration sets them.
-- **Secrets in state.** `tensorworks_agent.token` is kept in Terraform’s state. Protect the state as you would the token.
+- **Secrets in state.** The `token` and `link` of a `tensorworks_agent` made with version 0.1 stay in Terraform’s state, and so does the private key of an uploaded `tensorworks_certificate`. Protect the state as you would them.
 
 ## Using it from Pulumi
 
@@ -120,13 +121,13 @@ const plan = new tensorworks.Board("plan", {
   columns: [{ name: "Ideas" }, { name: "Doing" }, { name: "Shipped", done: true }],
 });
 
-// an agent for a CI job, with a token of its own
-const deploys = new tensorworks.Agent("deploys", {
-  name: "Deploys",
+// a role that opens the project and what is in it
+const crew = new tensorworks.Role("crew", {
+  name: "Launch crew",
   grants: [pulumi.interpolate`${launch.id}/all`],
 });
 
-export const deployToken = deploys.token; // kept as a secret
+export const crewRole = crew.id;
 ```
 
 The provider reads `TENSORWORKS_AGENT_TOKEN` under Pulumi as it does under Terraform. To keep the token in the stack’s configuration instead:

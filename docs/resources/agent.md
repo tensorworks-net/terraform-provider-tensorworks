@@ -3,17 +3,17 @@
 page_title: "tensorworks_agent Resource - tensorworks"
 subcategory: ""
 description: |-
-  An agent of the organization that can’t sign in, with access of its own (full access, roles or grants; at least one). Needs an agent with full access. Its token is kept in Terraform’s state, so protect the state as you would the token. Destroying it removes the agent: its link and tokens stop working.
+  An agent made with version 0.1 of this provider. An agent now belongs to the person who connects it, so this can no longer create, change or remove one: connect agents in the app, under Account › Connected agents. An agent already in Terraform’s state keeps working, and its token and link stay readable here. Destroying this only takes it out of the state.
 ---
 
 # tensorworks_agent (Resource)
 
-An agent of the organization that can’t sign in, with access of its own (full access, roles or grants; at least one). Needs an agent with full access. Its token is kept in Terraform’s state, so protect the state as you would the token. Destroying it removes the agent: its link and tokens stop working.
+An agent made with version 0.1 of this provider. An agent now belongs to the person who connects it, so this can no longer create, change or remove one: connect agents in the app, under **Account › Connected agents**. An agent already in Terraform’s state keeps working, and its `token` and `link` stay readable here. Destroying this only takes it out of the state.
 
 ## Example Usage
 
 ```terraform
-# an agent for a CI job, with a token of its own
+# an agent made with version 0.1, kept for its token (new ones are connected in the app)
 resource "tensorworks_agent" "example" {
   name   = "Deploys"
   grants = ["${tensorworks_project.website.id}/all"]
@@ -42,17 +42,6 @@ output "ci_token" {
 
 ### Read-Only
 
-- `id` (String) The agent’s id on the team.
-- `link` (String, Sensitive) Its MCP link, the same secret in an address. Known only to the Terraform that created it.
-- `token` (String, Sensitive) Its token (`twa_…`), for `Authorization: Bearer` on `/mcp` (this provider’s `agent_token`). Known only to the Terraform that created it: imported agents have none.
-
-## Import
-
-Import is supported using the following syntax:
-
-The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
-
-```shell
-# An imported agent has no `token`: tokens are only answered when the agent is made.
-terraform import tensorworks_agent.example <collaborator_id>
-```
+- `id` (String) The agent’s id.
+- `link` (String, Sensitive) Its MCP link, the same secret in an address.
+- `token` (String, Sensitive) Its token (`twa_…`), for `Authorization: Bearer` on `/mcp` (this provider’s `agent_token`).

@@ -1,5 +1,5 @@
 data "tensorworks_team" "example" {}
 
-output "agents" {
-  value = data.tensorworks_team.example.agents_by_name
+output "ids_by_email" {
+  value = data.tensorworks_team.example.by_email
 }

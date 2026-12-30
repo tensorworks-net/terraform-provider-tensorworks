@@ -31,7 +31,8 @@ func TestSchemas(t *testing.T) {
 		if diags := resp.Schema.ValidateImplementation(ctx); diags.HasError() {
 			t.Errorf("%s: %v", meta.TypeName, diags)
 		}
-		if _, ok := r.(resource.ResourceWithImportState); !ok && meta.TypeName != "tensorworks_website_release" {
+		// (a release is made anew each time, and an agent can only be kept from version 0.1's state)
+		if _, ok := r.(resource.ResourceWithImportState); !ok && meta.TypeName != "tensorworks_website_release" && meta.TypeName != "tensorworks_agent" {
 			t.Errorf("%s cannot be imported", meta.TypeName)
 		}
 	}

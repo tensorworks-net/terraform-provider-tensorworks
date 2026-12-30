@@ -7,7 +7,7 @@ description: |-
 
 # Importing what you already have
 
-This guide brings a project and a board that already exist in Tensorworks under Terraform, and ends with a plan that proves nothing will change. The same steps work for every resource but [`tensorworks_website_release`](../resources/website_release), which cannot be imported.
+This guide brings a project and a board that already exist in Tensorworks under Terraform, and ends with a plan that proves nothing will change. The same steps work for every resource but [`tensorworks_website_release`](../resources/website_release) and the deprecated [`tensorworks_agent`](../resources/agent), which cannot be imported.
 
 It needs provider 0.1.2 or later, and Terraform 1.6 or later or OpenTofu 1.7 or later. Set `TENSORWORKS_AGENT_TOKEN` as in [Getting started](getting-started).
 
@@ -20,7 +20,7 @@ terraform {
   required_providers {
     tensorworks = {
       source  = "tensorworks-net/tensorworks"
-      version = "~> 0.1.2"
+      version = "~> 0.2.0"
     }
   }
 }
@@ -29,7 +29,7 @@ terraform {
 provider "tensorworks" {}
 ```
 
-Run `terraform init` and commit `.terraform.lock.hcl` with your configuration. The constraint keeps you on 0.1 patch releases, and the lock file keeps everyone, CI included, on the exact version you tested until you run `terraform init -upgrade`. A plan that was empty then stays empty until you choose to upgrade.
+Run `terraform init` and commit `.terraform.lock.hcl` with your configuration. The constraint keeps you on 0.2 patch releases, and the lock file keeps everyone, CI included, on the exact version you tested until you run `terraform init -upgrade`. A plan that was empty then stays empty until you choose to upgrade.
 
 ## 2. Say what to import
 
@@ -123,6 +123,5 @@ A few settings say how Terraform should act, or hold something the API never giv
 | `verify`, `verify_timeout_minutes`, `copy_records` | `tensorworks_hosted_domain` | Used only when the domain is added. Leave them out for a domain already verified. |
 | `auto_renew`, `nameservers` | `tensorworks_registered_domain` | Unset leaves them as they are. Set, they are applied. |
 | `certificate_pem`, `private_key_pem` | `tensorworks_certificate` (uploaded) | Required. Give the certificate and key already uploaded: they are recorded, not uploaded again. |
-| `token` | `tensorworks_agent` | Empty. A token is answered only when the agent is made. |
 
 A website imports without its release. Add a [`tensorworks_website_release`](../resources/website_release) afterwards: creating it publishes the website as it is.

@@ -13,12 +13,12 @@ This guide sets up the provider and uses it to create a project with a board, a 
 
 [Sign up for Tensorworks](https://tensorworks.net/register) if you haven't. You land in an organization of your own, as its owner, on the Free plan. No card is needed. The Free plan allows five resources (boards, chatrooms, calendars and so on), which is enough for this guide. [Pricing](https://tensorworks.net/pricing) lists what each plan allows.
 
-## 2. Make an agent for Terraform
+## 2. Connect an agent for Terraform
 
-Terraform acts as an agent of your organization, a member of the team with access of its own. Agents are free and never count as people on your plan.
+Terraform works as an agent of yours. It acts on your behalf in one organization, and what it does carries your name with the agent tagged as co-author. Agents are free and never count as people on your plan.
 
-1. On your organization's home, choose **Users** in the toolbar, then **Invite agent**, then **An agent that can’t sign in**.
-2. Name it `Terraform` and give it **full access**. Full access is what lets it create projects and resources.
+1. Open **Account › Connected agents** and choose **Connect with a private MCP link**.
+2. Name it `Terraform` and choose your organization. You own it, so the agent has full access, which is what lets it create projects and resources.
 3. Choose **Create link** and copy the link. It is shown once.
 
 The link ends in a long secret. Your token is that secret with `twa_` in front:
@@ -27,7 +27,7 @@ The link ends in a long secret. Your token is that secret with `twa_` in front:
 export TENSORWORKS_AGENT_TOKEN="twa_<the secret from the end of the link>"
 ```
 
-Anyone with the token acts as the agent, so keep it in a secret store or a CI variable, not in your configuration. The [agents guide](https://tensorworks.net/docs/guides/agents#link) has more on agents, and removing an agent revokes its token.
+Anyone with the token acts on your behalf, so keep it in a secret store or a CI variable, not in your configuration. The [agents guide](https://tensorworks.net/docs/guides/agents#link) has more on agents, and disconnecting an agent revokes its token.
 
 ## 3. Write a configuration
 
@@ -98,6 +98,6 @@ Destroying a project or resource archives it, so it can be restored in the app. 
 ## Next steps
 
 - Bring in what you already have: [Importing what you already have](importing) goes from an existing project to a plan with no changes.
-- Manage the team with [`tensorworks_role`](../resources/role), [`tensorworks_agent`](../resources/agent) and [`tensorworks_member`](../resources/member).
+- Manage the team with [`tensorworks_role`](../resources/role) and [`tensorworks_member`](../resources/member).
 - Host a domain's DNS with [`tensorworks_hosted_domain`](../resources/hosted_domain) and [`tensorworks_dns_record`](../resources/dns_record), and serve a website on it with [`tensorworks_website_address`](../resources/website_address).
 - Read the [Tensorworks guides](https://tensorworks.net/docs/guides) for how boards, chat, files, calendars and websites work in the app.

@@ -3,12 +3,12 @@
 page_title: "tensorworks_whoami Data Source - tensorworks"
 subcategory: ""
 description: |-
-  The agent the provider works as, and its organization. The organization’s id is also its Home project’s id.
+  The agent the provider works as, the person it acts for, and its organization. The organization’s id is also its Home project’s id.
 ---
 
 # tensorworks_whoami (Data Source)
 
-The agent the provider works as, and its organization. The organization’s id is also its Home project’s id.
+The agent the provider works as, the person it acts for, and its organization. The organization’s id is also its Home project’s id.
 
 ## Example Usage
 
@@ -25,7 +25,8 @@ output "organization_id" {
 
 ### Read-Only
 
-- `agent_id` (String) The agent’s id on the team.
+- `agent_id` (String) The agent’s id.
 - `full_access` (Boolean) Whether it has full access (needed to create, rename or archive projects and resources, and to spend money).
 - `name` (String) The agent’s name.
 - `organization_id` (String) The organization (and its Home project).
+- `user_id` (String) The account the agent acts for: who its work is by.

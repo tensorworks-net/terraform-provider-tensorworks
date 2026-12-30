@@ -135,6 +135,7 @@ resource "tensorworks_calendar_event" "standup" {
 resource "tensorworks_website" "site" {
   project_id = tensorworks_project.web.id
   name       = "Launch site"
+  on_destroy = "delete" # its project is deleted too, which takes an empty one
 }
 
 # takes over the / page every new website starts with
@@ -235,12 +236,6 @@ resource "tensorworks_role" "roadmap_readers" {
   limits = { "${tensorworks_project.acme.id}/${tensorworks_board.roadmap.id}" = [] } # read only
 }
 
-# an agent for a CI job, with its own token
-resource "tensorworks_agent" "ci" {
-  name   = "Deploys"
-  grants = ["${tensorworks_project.web.id}/all"]
-}
-
 data "tensorworks_team" "team" {}
 
 resource "tensorworks_member" "person" {
@@ -256,7 +251,3 @@ resource "tensorworks_organization" "org" {
 
 output "site" { value = tensorworks_website_release.live.url }
 
-output "ci_token" {
-  value     = tensorworks_agent.ci.token
-  sensitive = true
-}
