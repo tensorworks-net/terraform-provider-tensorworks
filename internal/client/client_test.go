@@ -145,6 +145,19 @@ func TestErrorCodes(t *testing.T) {
 	}
 }
 
+// A call refused before any tool ran does not say that what it asked about is gone, though its sentence has "not found".
+func TestAnUnknownToolIsNoMissingThing(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"Tool get_space not found"}}`))
+	}))
+	defer srv.Close()
+	c := New(srv.URL, "", "test")
+	if space, err := c.GetSpace(context.Background(), "p", "s"); err == nil || IsNotFound(err) {
+		t.Errorf("want an error that is not a missing resource, got %+v, %v", space, err)
+	}
+}
+
 // A write is sent with an Idempotency-Key, the same on each attempt, and so is retried after a 5xx or a 429
 // (waiting as Retry-After says); a read is sent without one.
 func TestWritesRetryUnderOneKey(t *testing.T) {

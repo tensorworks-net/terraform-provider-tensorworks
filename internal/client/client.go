@@ -256,7 +256,9 @@ func (c *Client) call(ctx context.Context, tool string, args map[string]any, key
 		return false, 0, fmt.Errorf("tensorworks: %s: unreadable answer: %w", tool, err)
 	}
 	if rpc.Error != nil {
-		return false, 0, &ToolError{Tool: tool, Message: rpc.Error.Message}
+		// (the call was refused before any tool ran: "Tool x not found" says nothing of the thing asked about, which
+		// read as not_found would be dropped from the state)
+		return false, 0, &ToolError{Tool: tool, Code: CodeInvalid, Message: rpc.Error.Message}
 	}
 	if rpc.Result == nil || len(rpc.Result.Content) == 0 {
 		return false, 0, fmt.Errorf("tensorworks: %s: empty answer", tool)

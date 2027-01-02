@@ -1,6 +1,7 @@
 ## 0.2.1 (unreleased)
 
 - `tensorworks_member`: `collaborator_id` takes the id that the `tensorworks_team` data source gives. Every one of them was refused as invalid, so the resource could not be used.
+- A tool that the endpoint doesn't offer (one outside an address's `?toolsets=`, for example) is reported as an error. A resource used to be taken for gone, dropped from the state and created again.
 
 ## 0.2.0 (December 30, 2026)
 
