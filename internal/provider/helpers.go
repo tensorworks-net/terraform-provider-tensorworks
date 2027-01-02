@@ -53,6 +53,9 @@ func apiError(diags *diag.Diagnostics, what string, err error) {
 
 var hexID = stringValidator{pattern: "^[0-9a-f]{32}$", what: "32 lowercase hex characters"}
 
+// memberID is how the team names a person: the SHA-256 of their address, not the id of their account (which tensorworks_people gives).
+var memberID = stringValidator{pattern: "^[0-9a-f]{64}$", what: "an id from the tensorworks_team data source (64 lowercase hex characters)"}
+
 func idAttribute(description string) schema.StringAttribute {
 	return schema.StringAttribute{Computed: true, MarkdownDescription: description, PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()}}
 }

@@ -395,7 +395,7 @@ func (r *memberResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 	}
 	attrs["id"] = idAttribute("The same as `collaborator_id`.")
 	attrs["collaborator_id"] = schema.StringAttribute{
-		Required: true, Validators: []validator.String{hexID}, PlanModifiers: requiresReplaceString,
+		Required: true, Validators: []validator.String{memberID}, PlanModifiers: requiresReplaceString,
 		MarkdownDescription: "The person on the team, from the `tensorworks_team` data source (`by_email`).",
 	}
 	attrs["admin"] = schema.BoolAttribute{Optional: true, MarkdownDescription: "Whether they are an admin, who runs the organization’s team and settings. Unset to leave it as it is."}

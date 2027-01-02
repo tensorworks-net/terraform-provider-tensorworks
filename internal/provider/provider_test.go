@@ -2,11 +2,15 @@ package provider
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 )
 
@@ -44,6 +48,23 @@ func TestSchemas(t *testing.T) {
 		d.Schema(ctx, datasource.SchemaRequest{}, &resp)
 		if diags := resp.Schema.ValidateImplementation(ctx); diags.HasError() {
 			t.Errorf("%s: %v", meta.TypeName, diags)
+		}
+	}
+}
+
+// tensorworks_member takes a person's id as tensorworks_team gives it (64 hex characters), and refuses their account's (32).
+func TestMemberTakesTheTeamsIDs(t *testing.T) {
+	ctx := context.Background()
+	var resp resource.SchemaResponse
+	newMemberResource().Schema(ctx, resource.SchemaRequest{}, &resp)
+	id := resp.Schema.Attributes["collaborator_id"].(schema.StringAttribute)
+	for value, ok := range map[string]bool{strings.Repeat("0a", 32): true, strings.Repeat("0a", 16): false} {
+		var got validator.StringResponse
+		for _, v := range id.Validators {
+			v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue(value)}, &got)
+		}
+		if got.Diagnostics.HasError() == ok {
+			t.Errorf("an id of %d characters: %v", len(value), got.Diagnostics)
 		}
 	}
 }

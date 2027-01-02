@@ -1,3 +1,7 @@
+## 0.2.1 (unreleased)
+
+- `tensorworks_member`: `collaborator_id` takes the id that the `tensorworks_team` data source gives. Every one of them was refused as invalid, so the resource could not be used.
+
 ## 0.2.0 (December 30, 2026)
 
 Agents now belong to the person who connects them, and work on that person's behalf. Tensorworks no longer has agents of an organization's own, so its API can't create, change or remove one, and neither can this provider.
